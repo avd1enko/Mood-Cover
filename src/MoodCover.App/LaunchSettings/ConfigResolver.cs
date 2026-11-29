@@ -12,10 +12,10 @@ public class ConfigResolver
         {
             throw new ArgumentException("Threads must be > 0");
         }
-        
+
         string presetName = cli.Preset ?? json.Preset ?? "chill";
         MoodPreset preset = MoodPreset.Get(presetName);
-        
+
         var render = new RenderConfig(
             Width: cli.Width ?? json.Width ?? preset.Width,
             Height: cli.Height ?? json.Height ?? preset.Height,
@@ -29,7 +29,7 @@ public class ConfigResolver
             ],
             Seed: cli.Seed ?? json.Seed ?? 5,
             Palette: cli.Palette ?? json.Palette ?? preset.Palette ?? "warm");
-        
+
         string output = cli.Output ?? json.Output ?? "result.png";
         return (render, output, threads);
     }

@@ -62,7 +62,7 @@ public class RenderService
                 throw new ArgumentException("Weight must be finite and positive", nameof(renderConfig.Functions));
             }
         }
-        
+
         _weightedSelector = new WeightedSelector(renderConfig.Functions);
 
         _nonlinearTransforms = renderConfig.Functions.Select(function => ResolveTransformation(function.Name)).ToArray();
@@ -136,7 +136,7 @@ public class RenderService
             _pixels[pixelX, pixelY].Hits++;
         }
     }
-    
+
     private static Func<double, double, double, double, (double, double)> ResolveTransformation(string name)
     {
         return name switch

@@ -77,7 +77,7 @@ public class CliValidationTest
         {
             File.WriteAllText(Path.Combine(tempDir, "config.json"), """{"threads": 0}""");
             var result = CliRunner.Run(workingDirectory: tempDir, stdin: null, args: ["--config", "config.json", "--threads", "4"]);
-            
+
             Assert.Equal(0, result.ExitCode);
         }
         finally
