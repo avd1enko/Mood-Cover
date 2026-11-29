@@ -1,13 +1,15 @@
+using MoodCover.App.Render.Models;
+
 namespace MoodCover.App.Render.Transformations;
 
-public class AffineTransformService(double a, double b, double c, double d, double e, double f)
+public class AffineTransformService(AffineParams parameters)
 {
-    public readonly double A = a;
-    public readonly double B = b;
-    public readonly double C = c;
-    public readonly double D = d;
-    public readonly double E = e;
-    public readonly double F = f;
+    public readonly double A = parameters.A;
+    public readonly double B = parameters.B;
+    public readonly double C = parameters.C;
+    public readonly double D = parameters.D;
+    public readonly double E = parameters.E;
+    public readonly double F = parameters.F;
 
     public (double, double) Transform(double x, double y)
     {

@@ -47,8 +47,7 @@ public class RenderService
         }
         _renderConfig = renderConfig;
         _pixels = new PixelModel[_renderConfig.Width, _renderConfig.Height];
-        _affineTransforms = renderConfig.AffineParams.Select(x => new AffineTransformService(x.A, x.B, x.C, x.D, x.E, x.F)).ToArray();
-        
+        _affineTransforms = renderConfig.AffineParams.Select(parameters => new AffineTransformService(parameters)).ToArray();
         
         ArgumentNullException.ThrowIfNull(renderConfig.Functions);
 
