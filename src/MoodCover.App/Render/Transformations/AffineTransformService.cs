@@ -1,4 +1,4 @@
-namespace MoodCover.App.Render;
+namespace MoodCover.App.Render.Transformations;
 
 public class AffineTransformService(double a, double b, double c, double d, double e, double f)
 {

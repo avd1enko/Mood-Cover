@@ -1,3 +1,6 @@
+using MoodCover.App.Render.Models;
+using MoodCover.App.Render.Transformations;
+
 namespace MoodCover.App.Render;
 
 public static class ChaosGame

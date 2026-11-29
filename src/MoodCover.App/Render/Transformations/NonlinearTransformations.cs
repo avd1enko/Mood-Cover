@@ -1,4 +1,4 @@
-namespace MoodCover.App.Render;
+namespace MoodCover.App.Render.Transformations;
 
 public static class NonlinearTransformations
 {

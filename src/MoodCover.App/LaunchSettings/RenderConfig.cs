@@ -1,4 +1,4 @@
-using MoodCover.App.Render;
+using MoodCover.App.Render.Models;
 
 namespace MoodCover.App.LaunchSettings;
 
@@ -6,6 +6,6 @@ public record RenderConfig(
     int Width,
     int Height,
     int IterationCount,
-    int Seed,
-    IReadOnlyList<AffineParams> AffineParams
-    );
+    IReadOnlyList<AffineParams> AffineParams,
+    IReadOnlyList<TransformationParams> Functions,
+    int Seed);
