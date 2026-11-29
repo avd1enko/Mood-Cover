@@ -3,10 +3,24 @@ using MoodCover.App.Render;
 using MoodCover.App.Render.ImageRender;
 using MoodCover.App.Render.Models;
 
+
+if (args.Length == 1 && args[0] == "--help")
+{
+    return 0;
+}
+
+int seed = 369;
+
+if (args.Length > 0 &&
+    (args.Length != 2 || args[0] != "--seed" || !int.TryParse(args[1], out seed)))
+{
+    return 1;
+}
+
 var config = new RenderConfig(
     Width: 1920,
     Height: 1080,
-    IterationCount: 50_000_000,
+    IterationCount: 1_000,
     AffineParams:
     [
         new AffineParams(
@@ -32,9 +46,10 @@ var config = new RenderConfig(
         new TransformationParams("sinusoidal", 0.0001),
         new TransformationParams("horseshoe", 0.0001)
     ],
-    Seed: 369);
+    Seed: seed);
 
 var renderer = new RenderService(config);
 
 using var image = renderer.RenderImage();
 PngSaverService.Save(image, "result.png");
+return 0;

@@ -33,7 +33,7 @@ public class CliRenderTest
         }
         finally
         {
-            Directory.Delete(tempDir);
+            Directory.Delete(tempDir, recursive: true);
         }
     }
 
@@ -60,13 +60,27 @@ public class CliRenderTest
         }
     }
 
-    [Fact(DisplayName = "Разный seed даёт разный PNG-файл",
-          Skip = "MR1: реализуй тест и удали эту строку")]
+    [Fact(DisplayName = "Разный seed даёт разный PNG-файл")]
     public void DifferentSeedProducesDifferentPng()
     {
-        // на данном этапе тест реализовать невозможно, run берет сид из конфига,
-        // котоырй создается в Program.cs, там seed захардкожен.
-        // Тест будет выполнен в следующих мр по мере расширения функционала
-        Assert.Fail("Тест не реализован");
+        string tempDir = Directory.CreateTempSubdirectory().FullName;
+
+        try
+        {
+            string firstDir = Directory.CreateDirectory(Path.Combine(tempDir, "first")).FullName;
+            string secondDir = Directory.CreateDirectory(Path.Combine(tempDir, "second")).FullName;
+
+            CliRunner.Run(workingDirectory: firstDir, stdin: null, args: ["--seed", "1"]);
+            CliRunner.Run(workingDirectory: secondDir, stdin: null, args: ["--seed", "2"]);
+
+            byte[] firstPng = File.ReadAllBytes(Path.Combine(firstDir, "result.png"));
+            byte[] secondPng = File.ReadAllBytes(Path.Combine(secondDir, "result.png"));
+
+            Assert.False(firstPng.SequenceEqual(secondPng));
+        }
+        finally
+        {
+            Directory.Delete(tempDir, recursive: true);
+        }
     }
 }
