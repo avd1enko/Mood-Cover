@@ -22,15 +22,15 @@ public class RendererTest
         // yNew = d * x + e * y + f
         var parameters = new AffineParams(1, 2, 3, 4, 5, 6);
         double x = 0.5;
-        double y = 0.5; 
+        double y = 0.25;
         var affineTransformService = new AffineTransformService(parameters);
-        
+
         (double xNew, double yNew) = affineTransformService.Transform(x, y);
         double expectedXnew = parameters.A * x + parameters.B * y + parameters.C;
         double expectedYnew = parameters.D * x + parameters.E * y + parameters.F;
-        
-        Assert.Equal(xNew, expectedXnew);
-        Assert.Equal(yNew, expectedYnew);
+
+        Assert.Equal(expectedXnew, xNew);
+        Assert.Equal(expectedYnew, yNew);
     }
 
     [Fact(DisplayName = "Каждая трансформация переводит фиксированную точку в посчитанное вручную значение")]
@@ -84,8 +84,7 @@ public class RendererTest
         }
     }
 
-    [Fact(DisplayName = "Разный seed даёт разный результат",
-          Skip = "MR1: реализуй тест и удали эту строку")]
+    [Fact(DisplayName = "Разный seed даёт разный результат")]
     public void DifferentSeedProducesDifferentResult()
     {
         var config1 = new RenderConfig(
@@ -113,7 +112,18 @@ public class RendererTest
 
         using var firstImage = new RenderService(config1).RenderImage();
         using var secondImage = new RenderService(config2).RenderImage();
-        
-        Assert.NotEqual(firstImage[0, 31], secondImage[0, 31]);
+
+        for (int y = 0; y < firstImage.Height; y++)
+        {
+            for (int x = 0; x < firstImage.Width; x++)
+            {
+                if (!firstImage[x, y].Equals(secondImage[x, y]))
+                {
+                    return;
+                }
+            }
+        }
+
+        Assert.Fail("Same image for different seeds");
     }
 }
