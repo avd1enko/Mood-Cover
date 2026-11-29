@@ -8,4 +8,5 @@ public record RenderConfig(
     int IterationCount,
     IReadOnlyList<AffineParams> AffineParams,
     IReadOnlyList<TransformationParams> Functions,
-    int Seed);
+    int Seed,
+    string Palette = "warm");

@@ -12,7 +12,7 @@ public class RenderService
     private PixelModel[,] _pixels;
     private readonly AffineTransformService[] _affineTransforms;
     private readonly WeightedSelector _weightedSelector;
-
+    private readonly ColorPalette _colorPalette;
     private readonly Func<double, double, double, double, (double, double)>[]
         _nonlinearTransforms;
 
@@ -46,7 +46,6 @@ public class RenderService
             throw new ArgumentException("Must be at least one affine parameter", nameof(renderConfig.AffineParams));
         }
         _renderConfig = renderConfig;
-        _pixels = new PixelModel[_renderConfig.Width, _renderConfig.Height];
         _affineTransforms = renderConfig.AffineParams.Select(parameters => new AffineTransformService(parameters)).ToArray();
 
         ArgumentNullException.ThrowIfNull(renderConfig.Functions);
@@ -63,11 +62,12 @@ public class RenderService
                 throw new ArgumentException("Weight must be finite and positive", nameof(renderConfig.Functions));
             }
         }
-
+        
         _weightedSelector = new WeightedSelector(renderConfig.Functions);
 
         _nonlinearTransforms = renderConfig.Functions.Select(function => ResolveTransformation(function.Name)).ToArray();
-
+        _colorPalette = ColorPalette.Get(_renderConfig.Palette);
+        _pixels = new PixelModel[_renderConfig.Width, _renderConfig.Height];
         _transformationColors = new double[_affineTransforms.Length, _nonlinearTransforms.Length];
         _random = new Random(renderConfig.Seed);
 
@@ -129,27 +129,15 @@ public class RenderService
 
             int pixelX = (int)((x - min) / (max - min) * _renderConfig.Width);
             int pixelY = (int)((y - min) / (max - min) * _renderConfig.Height);
-            var (r, g, b) = GetColor(color);
+            var (r, g, b) = _colorPalette.GetColor(color);
             _pixels[pixelX, pixelY].SumR += r;
             _pixels[pixelX, pixelY].SumG += g;
             _pixels[pixelX, pixelY].SumB += b;
             _pixels[pixelX, pixelY].Hits++;
         }
     }
-
-    private static (double R, double G, double B) GetColor(double color)
-    {
-        if (color <= 0.5)
-        {
-            double t = color * 2;
-            return (160 * t, 0, 255);
-        }
-
-        double u = (color - 0.5) * 2;
-        return (160 + 95 * u, 0, 255 * (1 - u));
-    }
-    private static Func<double, double, double, double, (double, double)>
-        ResolveTransformation(string name)
+    
+    private static Func<double, double, double, double, (double, double)> ResolveTransformation(string name)
     {
         return name switch
         {
@@ -157,7 +145,7 @@ public class RenderService
             "horseshoe" => (x, y, c, f) => NonlinearTransformations.Horseshoe(x, y),
             "swirl" => (x, y, c, f) => NonlinearTransformations.Swirl(x, y),
             "popcorn" => NonlinearTransformations.Popcorn,
-            _ => throw new ArgumentException("Unknown transformation", nameof(name))
+            _ => throw new ArgumentException($"Unknown transformation: {name}", nameof(name))
         };
     }
 }
