@@ -6,13 +6,13 @@ using MoodCover.App.Render.Models;
 
 if (args.Length == 1 && args[0] == "--help")
 {
+    Console.WriteLine("mood cover --seed <seed>");
     return 0;
 }
 
 int seed = 369;
 
-if (args.Length > 0 &&
-    (args.Length != 2 || args[0] != "--seed" || !int.TryParse(args[1], out seed)))
+if (args.Length > 0 && (args.Length != 2 || args[0] != "--seed" || !int.TryParse(args[1], out seed)))
 {
     return 1;
 }
