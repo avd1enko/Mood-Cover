@@ -14,38 +14,6 @@ var config = new RenderConfig(
             0.260000,  0.450333,  0.000000),
 
         new AffineParams(
-            0.260000, -0.450333,  0.692820,
-            0.450333,  0.260000,  0.400000),
-
-        new AffineParams(
-            0.000000, -0.520000,  0.400000,
-            0.520000,  0.000000,  0.692820),
-
-        new AffineParams(
-            -0.260000, -0.450333,  0.000000,
-            0.450333, -0.260000,  0.800000),
-
-        new AffineParams(
-            -0.450333, -0.260000, -0.400000,
-            0.260000, -0.450333,  0.692820),
-
-        new AffineParams(
-            -0.520000,  0.000000, -0.692820,
-            0.000000, -0.520000,  0.400000),
-
-        new AffineParams(
-            -0.450333,  0.260000, -0.800000,
-            -0.260000, -0.450333,  0.000000),
-
-        new AffineParams(
-            -0.260000,  0.450333, -0.692820,
-            -0.450333, -0.260000, -0.400000),
-
-        new AffineParams(
-            0.000000,  0.520000, -0.400000,
-            -0.520000,  0.000000, -0.692820),
-
-        new AffineParams(
             0.260000,  0.450333,  0.000000,
             -0.450333,  0.260000, -0.800000),
 
@@ -61,8 +29,8 @@ var config = new RenderConfig(
     [
         new TransformationParams("swirl", 3),
         new TransformationParams("popcorn", 1),
-        new TransformationParams("sinusoidal", 0),
-        new TransformationParams("popcorn", 1)
+        new TransformationParams("sinusoidal", 0.0001),
+        new TransformationParams("horseshoe", 0.0001)
     ],
     Seed: 369);
 

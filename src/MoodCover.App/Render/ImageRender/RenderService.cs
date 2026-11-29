@@ -11,6 +11,7 @@ public class RenderService
     private readonly RenderConfig _renderConfig;
     private PixelModel[,] _pixels;
     private readonly AffineTransformService[] _affineTransforms;
+    private readonly WeightedSelector _weightedSelector;
 
     private readonly Func<double, double, double, double, (double, double)>[]
         _nonlinearTransforms;
@@ -63,6 +64,8 @@ public class RenderService
                 throw new ArgumentException("Weight must be finite and positive", nameof(renderConfig.Functions));
             }
         }
+        
+        _weightedSelector = new WeightedSelector(renderConfig.Functions);
 
         _nonlinearTransforms = renderConfig.Functions.Select(function => ResolveTransformation(function.Name)).ToArray();
         
@@ -89,7 +92,7 @@ public class RenderService
         {
             int affineIdx = _random.Next(_affineTransforms.Length);
             var affineTransform = _affineTransforms[affineIdx];
-            int nonlinearIdx = _random.Next(_nonlinearTransforms.Length);
+            int nonlinearIdx = _weightedSelector.SelectTransformationIndex(_random);
             var nonlinearTransform = _nonlinearTransforms[nonlinearIdx];
             (X, Y, Color) = ChaosGame.GetNextPoint(X, Y, affineTransform, nonlinearTransform,
                 _transformationColors[affineIdx, nonlinearIdx], Color);
@@ -155,7 +158,7 @@ public class RenderService
             "horseshoe" => (x, y, c, f) => NonlinearTransformations.Horseshoe(x, y),
             "swirl" => (x, y, c, f) => NonlinearTransformations.Swirl(x, y),
             "popcorn" => NonlinearTransformations.Popcorn,
-            _ => throw new ArgumentException($"Unknown transformation: {name}", nameof(name))
+            _ => throw new ArgumentException("Unknown transformation", nameof(name))
         };
     }
 }
