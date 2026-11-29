@@ -22,7 +22,7 @@ public class WeightedSelector
     {
 
         double selectedWeight = random.NextDouble() * _weights[^1];
-        
+
         for (int i = 0; i < _weights.Length; i++)
         {
             if (selectedWeight < _weights[i])

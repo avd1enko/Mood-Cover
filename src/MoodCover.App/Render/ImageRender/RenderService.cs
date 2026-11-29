@@ -48,7 +48,7 @@ public class RenderService
         _renderConfig = renderConfig;
         _pixels = new PixelModel[_renderConfig.Width, _renderConfig.Height];
         _affineTransforms = renderConfig.AffineParams.Select(parameters => new AffineTransformService(parameters)).ToArray();
-        
+
         ArgumentNullException.ThrowIfNull(renderConfig.Functions);
 
         if (renderConfig.Functions.Count == 0)
@@ -63,11 +63,11 @@ public class RenderService
                 throw new ArgumentException("Weight must be finite and positive", nameof(renderConfig.Functions));
             }
         }
-        
+
         _weightedSelector = new WeightedSelector(renderConfig.Functions);
 
         _nonlinearTransforms = renderConfig.Functions.Select(function => ResolveTransformation(function.Name)).ToArray();
-        
+
         _transformationColors = new double[_affineTransforms.Length, _nonlinearTransforms.Length];
         _random = new Random(renderConfig.Seed);
 
@@ -102,7 +102,7 @@ public class RenderService
             }
         }
     }
-    
+
 
     public Image<Rgb24> RenderImage()
     {
