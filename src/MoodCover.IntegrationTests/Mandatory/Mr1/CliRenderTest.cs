@@ -33,7 +33,7 @@ public class CliRenderTest
         }
         finally
         {
-            Directory.Delete(tempDir);
+            Directory.Delete(tempDir, recursive: true);
         }
     }
 

@@ -4,6 +4,12 @@ using MoodCover.App.Render;
 using MoodCover.App.Render.ImageRender;
 using MoodCover.App.Render.Models;
 
+
+if (args.Length == 1 && args[0] == "--help")
+{
+    Console.WriteLine("Launch commands in README.MD");
+    return 0;
+}
 try
 {
     var (cli, configPath) = CliParser.Parse(args);
