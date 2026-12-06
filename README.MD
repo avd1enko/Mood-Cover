@@ -57,7 +57,7 @@ dotnet run --project src/MoodCover.App -- --width 512 --height 512 --iterations 
 Запуск бенчмарка
 
 ```bash
-dotnet run --project src/MoodCover.App -- benchmark --config config/chill.example.json --width 512 --height 512 --iterations 1000000 
+dotnet run --project src/MoodCover.App -- benchmark --config config/chill.example.json --width 512 --height 512 --iterations 1000000 \
 --threads 1,2,4,8 --output benchmark.md
 ```
 
@@ -72,7 +72,7 @@ dotnet run --project src/MoodCover.App -- benchmark --config config/chill.exampl
 ### Пример удачного рендера 
 
 ```bash
-dotnet run --no-build --project src/MoodCover.App -- \
+dotnet run --project src/MoodCover.App -- \
 --width 2400 --height 2400 --iterations 90000000 --seed 369 --threads 4 \
 --palette warm --gamma 1.3 --functions 'swirl:0.38,spherical:0.62' \
 --affine-params '0.33320,-0.37393,0.70711,-0.13463,0.48242,-0.70711;
