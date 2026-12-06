@@ -30,7 +30,7 @@ public class CliBenchmarkTest
                 Assert.Contains(lines, line =>
                 {
                     string[] columns = line.Split('|', StringSplitOptions.TrimEntries);
-                    return (columns.Length >= 5 && columns[1] == threadCount && columns[2] != "" && columns[3] != ""); 
+                    return (columns.Length >= 5 && columns[1] == threadCount && columns[2] != "" && columns[3] != "");
                 });
             }
         }

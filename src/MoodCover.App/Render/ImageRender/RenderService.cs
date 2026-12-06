@@ -73,9 +73,9 @@ public class RenderService
     private void GeneratePoints(Random random, PixelModel[,] pixels, int iterations)
     {
         const int warmupIters = 20;
-        double X = random.NextDouble() * 2 - 1;
-        double Y = random.NextDouble() * 2 - 1;
-        double Color = random.NextDouble();
+        double x = random.NextDouble() * 2 - 1;
+        double y = random.NextDouble() * 2 - 1;
+        double color = random.NextDouble();
 
         for (int i = 0; i < iterations + warmupIters; i++)
         {
@@ -83,12 +83,12 @@ public class RenderService
             var affineTransform = _affineTransforms[affineIdx];
             int nonlinearIdx = _weightedSelector.SelectTransformationIndex(random);
             var nonlinearTransform = _nonlinearTransforms[nonlinearIdx];
-            (X, Y, Color) = ChaosGame.GetNextPoint(X, Y, affineTransform, nonlinearTransform,
-                _transformationColors[affineIdx, nonlinearIdx], Color);
+            (x, y, color) = ChaosGame.GetNextPoint(x, y, affineTransform, nonlinearTransform,
+                _transformationColors[affineIdx, nonlinearIdx], color);
 
             if (i >= warmupIters)
             {
-                RegisterCords(pixels, X, Y, Color);
+                RegisterCords(pixels, x, y, color);
             }
         }
     }

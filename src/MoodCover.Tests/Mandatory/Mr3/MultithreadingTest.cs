@@ -17,8 +17,8 @@ public class MultithreadingTest
     [InlineData(4)]
     public void MultithreadedRenderProducesNonEmptyBuffer(int threads)
     {
-        
-        var config = new RenderConfig( 
+
+        var config = new RenderConfig(
             Width: 32,
             Height: 32,
             IterationCount: 2000,
@@ -43,7 +43,7 @@ public class MultithreadingTest
     [Fact(DisplayName = "Одинаковый конфиг + seed + число потоков дают одинаковый результат")]
     public void ResultIsReproducibleForFixedThreadCount()
     {
-        var config = new RenderConfig( 
+        var config = new RenderConfig(
             Width: 32,
             Height: 32,
             IterationCount: 2000,
@@ -57,10 +57,7 @@ public class MultithreadingTest
         {
             for (int j = 0; j < image1.Width; j++)
             {
-                if (image1[j, i].R != image2[j, i].R || image1[j, i].G != image2[j, i].G || image1[j, i].B != image2[j, i].B)
-                {
-                    Assert.Fail($"Избражения не совпали в пикселе x:{j}, y:{i}");
-                }
+                Assert.Equal(image1[i, j], image2[i, j]);
             }
         }
     }
