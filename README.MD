@@ -61,6 +61,27 @@ dotnet run --project src/MoodCover.App -- benchmark --config config/chill.exampl
 --threads 1,2,4,8 --output benchmark.md
 ```
 
+### bonus
+- пятая трансформация spherical
+- гамма-коррекция через параметр --gamma
+- симметрия изображения через параметр --symmetry
+- генерация нескольких изображений за один запуск через --batch, у каждого изображения свой seed
+- HTML отчет бенчмарка при сохранении в файл с расширением html
+- пример рендера с параметрами запуска
+
+### Пример удачного рендера 
+
+```bash
+dotnet run --no-build --project src/MoodCover.App -- \
+--width 2400 --height 2400 --iterations 90000000 --seed 369 --threads 4 \
+--palette warm --gamma 1.3 --functions 'swirl:0.38,spherical:0.62' \
+--affine-params '0.33320,-0.37393,0.70711,-0.13463,0.48242,-0.70711;
+0.66515,-0.15400,0.84000,0.25100,0.62000,0.36000;
+-0.35200,-0.38700,-0.56000,0.49300,-0.23700,0.67000' \
+--output media/moodcovers/fire-orbits-2400.png
+```
+<img src="media/moodcovers/fire-orbits-2400.png" width="600">
+
 Генератор атмосферных PNG-изображений на основе алгоритма **fractal flame**
 и идеи **Chaos Game**. Такие картинки музыкальный сервис мог бы использовать
 для обложек плейлистов или экрана «сейчас играет»:
