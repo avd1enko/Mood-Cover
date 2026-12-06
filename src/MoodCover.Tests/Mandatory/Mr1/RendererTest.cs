@@ -63,7 +63,7 @@ public class RendererTest
         var config = new RenderConfig(
             Width: 32,
             Height: 32,
-            IterationCount: 2_000,
+            IterationCount: 2000,
             AffineParams:
             [
                 new AffineParams(0.5, 0, -0.5, 0, 0.5, -0.5),
@@ -90,7 +90,7 @@ public class RendererTest
         var config1 = new RenderConfig(
             Width: 32,
             Height: 32,
-            IterationCount: 2_000,
+            IterationCount: 2000,
             AffineParams:
             [
                 new AffineParams(0.5, 0, -0.5, 0, 0.5, -0.5),
@@ -101,7 +101,7 @@ public class RendererTest
         var config2 = new RenderConfig(
             Width: 32,
             Height: 32,
-            IterationCount: 2_000,
+            IterationCount: 2000,
             AffineParams:
             [
                 new AffineParams(0.5, 0, -0.5, 0, 0.5, -0.5),

@@ -11,11 +11,32 @@ namespace MoodCover.IntegrationTests.Mandatory.Mr3;
 /// </summary>
 public class CliBenchmarkTest
 {
-    [Fact(DisplayName = "Benchmark-отчёт создан и содержит строки для 1/2/4/8 потоков",
-          Skip = "MR3: реализуй тест и удали эту строку")]
+    [Fact(DisplayName = "Benchmark-отчёт создан и содержит строки для 1/2/4/8 потоков")]
     public void BenchmarkReportHasAllThreadCounts()
     {
-        // mood-cover benchmark --config ... --threads 1,2,4,8 --output benchmark.md
-        Assert.Fail("Тест не реализован");
+        string tempDir = Directory.CreateTempSubdirectory().FullName;
+
+        try
+        {
+            CliRunner.Run(workingDirectory: tempDir, stdin: null,
+                args: ["benchmark", "--threads", "1,2,4,8", "--output", "benchmark.md",
+                    "--width", "64", "--height", "64"]);
+
+            string[] lines = File.ReadAllLines(Path.Combine(tempDir, "benchmark.md"));
+            string[] threadCounts = ["1", "2", "4", "8"];
+
+            foreach (string threadCount in threadCounts)
+            {
+                Assert.Contains(lines, line =>
+                {
+                    string[] columns = line.Split('|', StringSplitOptions.TrimEntries);
+                    return (columns.Length >= 5 && columns[1] == threadCount && columns[2] != "" && columns[3] != ""); 
+                });
+            }
+        }
+        finally
+        {
+            Directory.Delete(tempDir, recursive: true);
+        }
     }
 }
