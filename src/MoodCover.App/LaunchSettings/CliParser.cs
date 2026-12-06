@@ -4,6 +4,7 @@ namespace MoodCover.App.LaunchSettings;
 
 public class CliParser
 {
+
     public static (ConfigArguments Arguments, string? ConfigPath) Parse(string[] args)
     {
         int? width = null;
@@ -98,5 +99,35 @@ public class CliParser
         }
 
         return result;
+    }
+
+    public static (ConfigArguments Arguments, string? ConfigPath, IReadOnlyList<int> ThreadCounts) ParseBenchmark(string[] args)
+    {
+        if (args.Length % 2 != 0)
+        {
+            throw new ArgumentException("Arguments must be provided in pairs");
+        }
+
+        IReadOnlyList<int> threadCounts = [1, 2, 4, 8];
+        var renderArgs = new List<string>();
+
+        for (int i = 0; i < args.Length; i += 2)
+        {
+            string option = args[i];
+            string value = args[i + 1];
+
+            if (option == "--threads")
+            {
+                threadCounts = CliValueParser.ParseThreadCounts(value);
+            }
+            else
+            {
+                renderArgs.Add(option);
+                renderArgs.Add(value);
+            }
+        }
+
+        var (arguments, configPath) = Parse(renderArgs.ToArray());
+        return (arguments, configPath, threadCounts);
     }
 }

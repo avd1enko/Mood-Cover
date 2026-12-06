@@ -47,4 +47,18 @@ public static class CliValueParser
 
         return affineParams;
     }
+
+    public static IReadOnlyList<int> ParseThreadCounts(string value)
+    {
+        var threadCounts = new List<int>();
+        foreach (string item in value.Split(','))
+        {
+            if (!int.TryParse(item, out int count) || count <= 0)
+            {
+                throw new ArgumentException($"Expected positive integers for --threads: {value}");
+            }
+            threadCounts.Add(count);
+        }
+        return threadCounts;
+    }
 }

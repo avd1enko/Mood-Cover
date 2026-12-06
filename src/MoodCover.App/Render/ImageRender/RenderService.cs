@@ -17,7 +17,6 @@ public class RenderService
         _nonlinearTransforms;
 
     private readonly double[,] _transformationColors;
-    private readonly Random _random;
 
     public RenderService(RenderConfig renderConfig)
     {
@@ -69,44 +68,92 @@ public class RenderService
         _colorPalette = ColorPalette.Get(_renderConfig.Palette);
         _pixels = new PixelModel[_renderConfig.Width, _renderConfig.Height];
         _transformationColors = new double[_affineTransforms.Length, _nonlinearTransforms.Length];
-        _random = new Random(renderConfig.Seed);
-
-        for (int i = 0; i < _affineTransforms.Length; i++)
-        {
-            for (int j = 0; j < _nonlinearTransforms.Length; j++)
-            {
-                _transformationColors[i, j] = _random.NextDouble();
-            }
-        }
     }
 
-    private void GeneratePoints()
+    private void GeneratePoints(Random random, PixelModel[,] pixels, int iterations)
     {
         const int warmupIters = 20;
-        double X = _random.NextDouble() * 2 - 1;
-        double Y = _random.NextDouble() * 2 - 1;
-        double Color = _random.NextDouble();
+        double X = random.NextDouble() * 2 - 1;
+        double Y = random.NextDouble() * 2 - 1;
+        double Color = random.NextDouble();
 
-        for (int i = 0; i < _renderConfig.IterationCount + warmupIters; i++)
+        for (int i = 0; i < iterations + warmupIters; i++)
         {
-            int affineIdx = _random.Next(_affineTransforms.Length);
+            int affineIdx = random.Next(_affineTransforms.Length);
             var affineTransform = _affineTransforms[affineIdx];
-            int nonlinearIdx = _weightedSelector.SelectTransformationIndex(_random);
+            int nonlinearIdx = _weightedSelector.SelectTransformationIndex(random);
             var nonlinearTransform = _nonlinearTransforms[nonlinearIdx];
             (X, Y, Color) = ChaosGame.GetNextPoint(X, Y, affineTransform, nonlinearTransform,
                 _transformationColors[affineIdx, nonlinearIdx], Color);
 
             if (i >= warmupIters)
             {
-                RegisterCords(X, Y, Color);
+                RegisterCords(pixels, X, Y, Color);
             }
         }
     }
 
-
-    public Image<Rgb24> RenderImage()
+    private void GeneratePixels(int threadCount)
     {
-        GeneratePoints();
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(threadCount);
+
+        int partCount = Math.Min(threadCount, _renderConfig.IterationCount);
+        int iterationsPerPart = _renderConfig.IterationCount / partCount;
+        int intersLeft = _renderConfig.IterationCount % partCount;
+
+        var randoms = new Random[partCount];
+        randoms[0] = new Random(_renderConfig.Seed);
+
+        for (int i = 0; i < _affineTransforms.Length; i++)
+        {
+            for (int j = 0; j < _nonlinearTransforms.Length; j++)
+            {
+                _transformationColors[i, j] = randoms[0].NextDouble();
+            }
+        }
+
+        var seedGenerator = new Random(_renderConfig.Seed);
+        for (int part = 1; part < partCount; part++)
+        {
+            randoms[part] = new Random(seedGenerator.Next());
+        }
+
+        var buffers = new PixelModel[partCount][,];
+
+        Parallel.For(0, partCount, part =>
+        {
+            int iterations = iterationsPerPart + (part == partCount - 1 ? intersLeft : 0);
+            var buffer = new PixelModel[_renderConfig.Width, _renderConfig.Height];
+
+            GeneratePoints(randoms[part], buffer, iterations);
+            buffers[part] = buffer;
+        });
+
+        var pixels = buffers[0];
+
+        for (int part = 1; part < partCount; part++)
+        {
+            var buffer = buffers[part];
+
+            for (int x = 0; x < _renderConfig.Width; x++)
+            {
+                for (int y = 0; y < _renderConfig.Height; y++)
+                {
+                    var pixel = buffer[x, y];
+                    pixels[x, y].Hits += pixel.Hits;
+                    pixels[x, y].SumR += pixel.SumR;
+                    pixels[x, y].SumG += pixel.SumG;
+                    pixels[x, y].SumB += pixel.SumB;
+                }
+            }
+        }
+
+        _pixels = pixels;
+    }
+
+    public Image<Rgb24> RenderImage(int threadCount = 1)
+    {
+        GeneratePixels(threadCount);
         return ImageGenerator.GenerateImage(_pixels);
     }
 
@@ -115,7 +162,7 @@ public class RenderService
     /// было решено использовать окно просмотра [-3;3)
     /// выбранная координата будет преобразовываться в индекс пикселя по формуле ниже
     /// </summary>
-    private void RegisterCords(double x, double y, double color)
+    private void RegisterCords(PixelModel[,] pixels, double x, double y, double color)
     {
         const double min = -3;
         const double max = 3;
@@ -130,10 +177,10 @@ public class RenderService
             int pixelX = (int)((x - min) / (max - min) * _renderConfig.Width);
             int pixelY = (int)((y - min) / (max - min) * _renderConfig.Height);
             var (r, g, b) = _colorPalette.GetColor(color);
-            _pixels[pixelX, pixelY].SumR += r;
-            _pixels[pixelX, pixelY].SumG += g;
-            _pixels[pixelX, pixelY].SumB += b;
-            _pixels[pixelX, pixelY].Hits++;
+            pixels[pixelX, pixelY].SumR += r;
+            pixels[pixelX, pixelY].SumG += g;
+            pixels[pixelX, pixelY].SumB += b;
+            pixels[pixelX, pixelY].Hits++;
         }
     }
 
