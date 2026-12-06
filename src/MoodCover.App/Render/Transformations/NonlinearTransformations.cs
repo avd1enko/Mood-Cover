@@ -41,7 +41,7 @@ public static class NonlinearTransformations
 
         return (newX, newY);
     }
-    
+
     public static (double, double) Spherical(double x, double y)
     {
         double radiusSquared = x * x + y * y;

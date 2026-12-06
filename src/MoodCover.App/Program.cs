@@ -1,10 +1,9 @@
 using System.Text.Json;
 using MoodCover.App.LaunchSettings;
-using MoodCover.App.Render;
 using MoodCover.App.Render.ImageRender;
-using MoodCover.App.Render.Models;
 using System.Diagnostics;
 using System.Text;
+using MoodCover.App;
 
 
 if (args.Length == 1 && args[0] == "--help")
@@ -23,13 +22,24 @@ try
     var json = configPath is null ? new ConfigArguments() : JsonConfigLoader.Load(configPath);
 
     var (config, output, threads) = ConfigResolver.Resolve(cli, json);
+    int batchCount = cli.BatchCount ?? json.BatchCount ?? 1;
 
-    var renderer = new RenderService(config);
-    Console.WriteLine($"Rendering {config.Width}x{config.Height}, with {config.IterationCount} iterations...");
-    using var image = renderer.RenderImage(threads);
-    PngSaverService.Save(image, output);
-    Console.WriteLine($"Saved png to {output}, take a look!");
+    if (batchCount <= 0)
+    {
+        throw new ArgumentException("Batch count must be > 0");
+    }
 
+    for (int i = 0; i < batchCount; i++)
+    {
+        var imageConfig = config with { Seed = config.Seed + i };
+        string imagePath = batchCount == 1 ? output : Path.ChangeExtension(output, $"{i + 1}{Path.GetExtension(output)}");
+
+        var renderer = new RenderService(imageConfig);
+        Console.WriteLine($"Rendering {config.Width}x{config.Height}, with {config.IterationCount} iterations...");
+        using var image = renderer.RenderImage(threads);
+        PngSaverService.Save(image, imagePath);
+        Console.WriteLine($"Saved png to {imagePath}, take a look!");
+    }
     return 0;
 }
 catch (Exception ex) when (ex is ArgumentException or FormatException or JsonException
@@ -54,20 +64,27 @@ static void RunBenchmark(string[] benchmarkArgs)
         Directory.CreateDirectory(outputDirectory);
     }
 
-    var report = new StringBuilder();
-    report.AppendLine("# MoodCover benchmark");
-    report.AppendLine();
-    report.AppendLine($"Seed: {config.Seed}");
-    report.AppendLine();
-    report.AppendLine("```json");
-    report.AppendLine(JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true }));
-    report.AppendLine("```");
-    report.AppendLine();
-    report.AppendLine("| Threads | Time ms | Speedup | Png path |");
-    report.AppendLine("| --- | --- | --- | --- |");
-
     double oneThreadTime = 0;
+    HtmlBenchmarkReport? htmlReport = null;
 
+    if (Path.GetExtension(reportPath) == ".html")
+    {
+        htmlReport = new HtmlBenchmarkReport(config);
+    }
+    var report = new StringBuilder();
+    if (htmlReport is null)
+    {
+        report.AppendLine("# MoodCover benchmark");
+        report.AppendLine();
+        report.AppendLine($"Seed: {config.Seed}");
+        report.AppendLine();
+        report.AppendLine("```json");
+        report.AppendLine(JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true }));
+        report.AppendLine("```");
+        report.AppendLine();
+        report.AppendLine("| Threads | Time ms | Speedup | Png path |");
+        report.AppendLine("| --- | --- | --- | --- |");
+    }
     foreach (int threadCount in threadCounts.Where(count => count != 1).Distinct().Prepend(1))
     {
         var stopwatch = Stopwatch.StartNew();
@@ -83,8 +100,23 @@ static void RunBenchmark(string[] benchmarkArgs)
         PngSaverService.Save(image, pngPath);
 
         double speedup = oneThreadTime / timeMs;
-        report.AppendLine(FormattableString.Invariant($"| {threadCount} | {timeMs:F2} | {speedup:F2} | {Path.GetFileName(pngPath)} |"));
-        Console.WriteLine($"Потоков: {threadCount}, время: {timeMs:F2} мс");
+        string pngName = Path.GetFileName(pngPath);
+
+        if (htmlReport is null)
+        {
+            report.AppendLine($"| {threadCount} | {timeMs:F2} | {speedup:F2} | {pngName} |");
+        }
+        else
+        {
+            htmlReport.AddRow(threadCount, timeMs, speedup, pngName);
+        }
     }
-    File.WriteAllText(reportPath, report.ToString());
+    if (htmlReport is null)
+    {
+        File.WriteAllText(reportPath, report.ToString());
+    }
+    else
+    {
+        File.WriteAllText(reportPath, htmlReport.Build());
+    }
 }

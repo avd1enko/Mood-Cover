@@ -10,4 +10,5 @@ public record RenderConfig(
     IReadOnlyList<TransformationParams> Functions,
     int Seed,
     string Palette = "warm",
-    double Gamma = 1.0);
+    double Gamma = 1.0,
+    int SymmetryLevel = 1);

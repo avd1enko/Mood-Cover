@@ -17,6 +17,7 @@ public class RenderService
         _nonlinearTransforms;
 
     private readonly double[,] _transformationColors;
+    private readonly (double Cos, double Sin)[] _symmetryRotations;
 
     public RenderService(RenderConfig renderConfig)
     {
@@ -65,6 +66,18 @@ public class RenderService
         {
             throw new ArgumentException("Gamma must be > 0");
         }
+        if (renderConfig.SymmetryLevel <= 0)
+        {
+            throw new ArgumentException("SymmetryLevel must be > 0");
+        }
+
+        _symmetryRotations = new (double Cos, double Sin)[renderConfig.SymmetryLevel - 1];
+
+        for (int i = 0; i < _symmetryRotations.Length; i++)
+        {
+            double angle = 2 * Math.PI * (i + 1) / renderConfig.SymmetryLevel;
+            _symmetryRotations[i] = (Math.Cos(angle), Math.Sin(angle));
+        }
 
         _weightedSelector = new WeightedSelector(renderConfig.Functions);
 
@@ -93,6 +106,13 @@ public class RenderService
             if (i >= warmupIters)
             {
                 RegisterCords(pixels, x, y, color);
+
+                foreach (var (cos, sin) in _symmetryRotations)
+                {
+                    double rotatedX = x * cos - y * sin;
+                    double rotatedY = x * sin + y * cos;
+                    RegisterCords(pixels, rotatedX, rotatedY, color);
+                }
             }
         }
     }
@@ -195,7 +215,7 @@ public class RenderService
             "sinusoidal" => (x, y, c, f) => NonlinearTransformations.Sinusoidal(x, y),
             "horseshoe" => (x, y, c, f) => NonlinearTransformations.Horseshoe(x, y),
             "swirl" => (x, y, c, f) => NonlinearTransformations.Swirl(x, y),
-            "spherical"=> (x, y, c, f) => NonlinearTransformations.Spherical(x, y),
+            "spherical" => (x, y, c, f) => NonlinearTransformations.Spherical(x, y),
             "popcorn" => NonlinearTransformations.Popcorn,
             _ => throw new ArgumentException($"Unknown transformation: {name}", nameof(name))
         };

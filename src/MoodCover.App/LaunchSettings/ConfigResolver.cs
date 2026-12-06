@@ -29,7 +29,8 @@ public class ConfigResolver
             ],
             Seed: cli.Seed ?? json.Seed ?? 5,
             Palette: cli.Palette ?? json.Palette ?? preset.Palette ?? "warm",
-            Gamma: cli.Gamma ?? json.Gamma ?? 1.0);
+            Gamma: cli.Gamma ?? json.Gamma ?? 1.0,
+            SymmetryLevel: cli.SymmetryLevel ?? json.SymmetryLevel ?? 1);
 
         string output = cli.Output ?? json.Output ?? "result.png";
         return (render, output, threads);

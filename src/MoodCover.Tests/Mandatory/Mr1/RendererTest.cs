@@ -55,7 +55,7 @@ public class RendererTest
         var (swirlX, swirlY) = NonlinearTransformations.Swirl(x, y);
         Assert.Equal(-0.08417, swirlX, precision: 5);
         Assert.Equal(0.55264, swirlY, precision: 5);
-        
+
         var (sphericalX, sphericalY) = NonlinearTransformations.Spherical(x, y);
         Assert.Equal(1.6, sphericalX);
         Assert.Equal(0.8, sphericalY);

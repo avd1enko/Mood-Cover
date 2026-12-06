@@ -17,6 +17,8 @@ public class CliParser
         string? palette = null;
         string? configPath = null;
         double? gamma = null;
+        int? symmetryLevel = null;
+        int? batchCount = null;
         IReadOnlyList<TransformationParams>? functions = null;
         IReadOnlyList<AffineParams>? affineParams = null;
 
@@ -77,6 +79,12 @@ public class CliParser
                     }
                     gamma = parsedGamma;
                     break;
+                case "--symmetry":
+                    symmetryLevel = ParseInt(option, value);
+                    break;
+                case "--batch":
+                    batchCount = ParseInt(option, value);
+                    break;
                 default:
                     throw new ArgumentException($"Unknown option: {option}");
             }
@@ -94,7 +102,9 @@ public class CliParser
             Palette = palette,
             Functions = functions,
             AffineParams = affineParams,
-            Gamma = gamma
+            Gamma = gamma,
+            SymmetryLevel = symmetryLevel,
+            BatchCount = batchCount
         };
 
         return (arguments, configPath);
