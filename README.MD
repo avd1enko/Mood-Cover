@@ -23,37 +23,8 @@
 - сообщения о начале рендера и сохранении PNG (пункт о логировании)
 - Обязательные тесты mr2
 
-### Команды для запуска 
-*параметры подобраны при помощи ии, я решил поделиться самыми интересными вариантами*
-1) Огненная звезда
-```bash
-   dotnet run --project src/MoodCover.App -- \
-   --width 900 --height 900 --iterations 5000000 --seed 57 \
-   --functions 'horseshoe:1' --palette warm \
-   --affine-params '0.3332,-0.37393,0.70711,-0.13463,0.48242,-0.70711;
-   0.66515,0.15052,0.98769,-0.13528,0.13536,-0.15643;
-   0.15071,0.60044,0.89101,-0.1013,0.32892,0.45399;
-   -0.22204,0.26296,0.45399,-0.58669,0.1976,0.89101;
-   -0.04081,0.18697,-0.15643,-0.48604,-0.47837,0.98769;
-   0.62,0,0,0,0.62,0' \
-   --output media/moodcovers/fire-star.png
-   ```
-<img src="media/moodcovers/fire-star.png" width="320">
-
-2) Кислотная спираль
-```bash
-dotnet run --project src/MoodCover.App -- \
-  --width 900 --height 900 --iterations 5000000 --seed 73 \
-  --functions 'swirl:1' --palette neon \
-  --affine-params '0.19958,-0.39213,0.9503,0.39213,0.19958,1.23699;
-0.19958,-0.39213,-1.54642,0.39213,0.19958,0.20449;
-0.19958,-0.39213,0.59612,0.39213,0.19958,-1.44148;
-0.48087,-0.74891,0,0.74891,0.48087,0' \
-  --output media/moodcovers/acid-spiral.png
-```
-<img src="media/moodcovers/acid-spiral.png" width="320">
-
-3) Ледяной многогранник
+### Пример запуска
+Ледяной многогранник
 ```bash
 dotnet run --project src/MoodCover.App -- \
   --width 900 --height 900 --iterations 5000000 --seed 31 \
@@ -67,36 +38,28 @@ dotnet run --project src/MoodCover.App -- \
 0.64474,-0.27259,0,0.27259,0.64474,0' \
   --output media/moodcovers/ice-crown.png
 ```
-
 <img src="media/moodcovers/ice-crown.png" width="320">
 
-4) Перламутровая спираль
-```bash
-dotnet run --project src/MoodCover.App -- \
-  --width 900 --height 900 --iterations 5000000 --seed 27 \
-  --functions 'swirl:1,sinusoidal:0.08' --palette pastel \
-  --affine-params '0.30655,-0.31564,1.2132,0.31564,0.30655,0.93765;
-0.30655,-0.31564,-0.51686,0.31564,0.30655,1.44357;
-0.30655,-0.31564,-1.53264,0.31564,0.30655,-0.04547;
-0.30655,-0.31564,-0.43036,0.31564,0.30655,-1.47168;
-0.30655,-0.31564,1.26666,0.31564,0.30655,-0.86407;
-0.35538,-0.7941,0,0.7941,0.35538,0' \
-  --output media/moodcovers/ring.png
-```
-<img src="media/moodcovers/ring.png" width="320">
+### MR3
 
-5) Ледяной вихрь
+- многопоточный рендер
+- каждая часть рендера пишет в свой буфер пикселей, после Parallel.For буферы объединяются
+- одинаковый конфиг, seed и число потоков дают одинаковый результат
+- бенчмарк сравнивает рендер на 1, 2, 4 и 8 потоках
+- по результатам бенчмарка составляется Markdown отчет 
+
+Рендер на 4 потоках
+
 ```bash
-dotnet run --project src/MoodCover.App -- \
-  --width 900 --height 900 --iterations 5000000 --seed 369 \
-  --functions 'swirl:1' --palette mono \
-  --affine-params '0.50949,-0.34471,1.06672,0.38732,0.45345,0.75335;
-0.50949,-0.34471,-1.06672,0.38732,0.45345,-0.75335;
-0.34062,-0.87612,0,0.87612,0.34062,0' \
-  --output media/moodcovers/ice-spiral.png
+dotnet run --project src/MoodCover.App -- --width 512 --height 512 --iterations 1000000 --threads 4
 ```
 
-<img src="media/moodcovers/ice-spiral.png" width="320">
+Запуск бенчмарка
+
+```bash
+dotnet run --project src/MoodCover.App -- benchmark --config config/chill.example.json --width 512 --height 512 --iterations 1000000 
+--threads 1,2,4,8 --output benchmark.md
+```
 
 Генератор атмосферных PNG-изображений на основе алгоритма **fractal flame**
 и идеи **Chaos Game**. Такие картинки музыкальный сервис мог бы использовать
