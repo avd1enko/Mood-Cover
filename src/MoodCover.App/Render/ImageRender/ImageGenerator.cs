@@ -6,7 +6,7 @@ namespace MoodCover.App.Render.ImageRender;
 
 public static class ImageGenerator
 {
-    public static Image<Rgb24> GenerateImage(PixelModel[,] pixels)
+    public static Image<Rgb24> GenerateImage(PixelModel[,] pixels, double gamma = 1.0)
     {
         int width = pixels.GetLength(0);
         int height = pixels.GetLength(1);
@@ -31,7 +31,7 @@ public static class ImageGenerator
 
                 double brightness =
                     Math.Log(1.0 + pixel.Hits) / Math.Log(1.0 + maxHits);
-
+                brightness = Math.Pow(brightness, 1.0 / gamma);
                 double r = pixel.SumR / pixel.Hits * brightness;
                 double g = pixel.SumG / pixel.Hits * brightness;
                 double b = pixel.SumB / pixel.Hits * brightness;

@@ -28,7 +28,8 @@ public class ConfigResolver
                 new AffineParams(0.3, -0.5, -0.2, 0.5, 0.3, 0.1)
             ],
             Seed: cli.Seed ?? json.Seed ?? 5,
-            Palette: cli.Palette ?? json.Palette ?? preset.Palette ?? "warm");
+            Palette: cli.Palette ?? json.Palette ?? preset.Palette ?? "warm",
+            Gamma: cli.Gamma ?? json.Gamma ?? 1.0);
 
         string output = cli.Output ?? json.Output ?? "result.png";
         return (render, output, threads);

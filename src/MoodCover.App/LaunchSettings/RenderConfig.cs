@@ -9,4 +9,5 @@ public record RenderConfig(
     IReadOnlyList<AffineParams> AffineParams,
     IReadOnlyList<TransformationParams> Functions,
     int Seed,
-    string Palette = "warm");
+    string Palette = "warm",
+    double Gamma = 1.0);

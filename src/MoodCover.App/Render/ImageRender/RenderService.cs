@@ -61,6 +61,10 @@ public class RenderService
                 throw new ArgumentException("Weight must be finite and positive", nameof(renderConfig.Functions));
             }
         }
+        if (renderConfig.Gamma <= 0)
+        {
+            throw new ArgumentException("Gamma must be > 0");
+        }
 
         _weightedSelector = new WeightedSelector(renderConfig.Functions);
 
@@ -154,7 +158,7 @@ public class RenderService
     public Image<Rgb24> RenderImage(int threadCount = 1)
     {
         GeneratePixels(threadCount);
-        return ImageGenerator.GenerateImage(_pixels);
+        return ImageGenerator.GenerateImage(_pixels, _renderConfig.Gamma);
     }
 
     /// <summary>
@@ -191,6 +195,7 @@ public class RenderService
             "sinusoidal" => (x, y, c, f) => NonlinearTransformations.Sinusoidal(x, y),
             "horseshoe" => (x, y, c, f) => NonlinearTransformations.Horseshoe(x, y),
             "swirl" => (x, y, c, f) => NonlinearTransformations.Swirl(x, y),
+            "spherical"=> (x, y, c, f) => NonlinearTransformations.Spherical(x, y),
             "popcorn" => NonlinearTransformations.Popcorn,
             _ => throw new ArgumentException($"Unknown transformation: {name}", nameof(name))
         };

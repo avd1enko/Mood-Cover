@@ -16,6 +16,7 @@ public class CliParser
         string? preset = null;
         string? palette = null;
         string? configPath = null;
+        double? gamma = null;
         IReadOnlyList<TransformationParams>? functions = null;
         IReadOnlyList<AffineParams>? affineParams = null;
 
@@ -69,6 +70,13 @@ public class CliParser
                 case "--affine-params":
                     affineParams = CliValueParser.ParseAffineParams(value);
                     break;
+                case "--gamma":
+                    if (!double.TryParse(value, out double parsedGamma))
+                    {
+                        throw new ArgumentException("Need a number for gamma");
+                    }
+                    gamma = parsedGamma;
+                    break;
                 default:
                     throw new ArgumentException($"Unknown option: {option}");
             }
@@ -85,7 +93,8 @@ public class CliParser
             Preset = preset,
             Palette = palette,
             Functions = functions,
-            AffineParams = affineParams
+            AffineParams = affineParams,
+            Gamma = gamma
         };
 
         return (arguments, configPath);
