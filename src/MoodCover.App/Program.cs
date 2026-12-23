@@ -28,7 +28,7 @@ try
     {
         throw new ArgumentException("Batch count must be > 0");
     }
-
+    PngSaverService.ValidateFormat(output);
     for (int i = 0; i < batchCount; i++)
     {
         var imageConfig = config with { Seed = config.Seed + i };

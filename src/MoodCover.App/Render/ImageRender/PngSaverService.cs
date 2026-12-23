@@ -9,10 +9,15 @@ public class PngSaverService
     {
         ArgumentNullException.ThrowIfNull(image);
 
+
+        image.SaveAsPng(outputPath);
+    }
+
+    public static void ValidateFormat(string outputPath)
+    {
         if (string.IsNullOrWhiteSpace(outputPath) || !string.Equals(Path.GetExtension(outputPath), ".png"))
         {
             throw new ArgumentException("Output path must end with .png", nameof(outputPath));
         }
-        image.SaveAsPng(outputPath);
     }
 }
