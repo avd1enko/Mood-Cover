@@ -23,7 +23,7 @@ try
     var json = configPath is null ? new ConfigArguments() : JsonConfigLoader.Load(configPath);
 
     var (config, output, threads) = ConfigResolver.Resolve(cli, json);
-
+    PngSaverService.ValidateFormat(output);
     var renderer = new RenderService(config);
     Console.WriteLine($"Rendering {config.Width}x{config.Height}, with {config.IterationCount} iterations...");
     using var image = renderer.RenderImage(threads);
