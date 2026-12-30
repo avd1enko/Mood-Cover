@@ -12,7 +12,7 @@
   "functions": [
     { "name": "swirl", "weight": 1.0 },
     { "name": "horseshoe", "weight": 0.8 },
-    { "name": "spherical", "weight": 0.6 },
+    { "name": "popcorn", "weight": 0.6 }, 
     { "name": "sinusoidal", "weight": 0.4 }
   ],
 
